@@ -89,4 +89,13 @@ describe('pickBestCasualMatch', () => {
     const userLikedTitlesMap = { u1: [makeTitle(10, [28])] }
     expect(pickBestCasualMatch([1, 2], titlesById, userLikedTitlesMap)).toBe(1)
   })
+
+  it('returns null for empty candidateIds array', () => {
+    expect(pickBestCasualMatch([], {}, {})).toBeNull()
+  })
+
+  it('returns the only candidate when array has one element', () => {
+    const titlesById = { 1: makeTitle(1, [28]) }
+    expect(pickBestCasualMatch([1], titlesById, {})).toBe(1)
+  })
 })

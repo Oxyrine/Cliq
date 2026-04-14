@@ -29,17 +29,22 @@ export function pickBestCasualMatch(
   candidateIds: number[],
   titlesById: Record<number, TMDbTitle>,
   userLikedTitlesMap: Record<string, TMDbTitle[]>
-): number {
+): number | null {
+  if (candidateIds.length === 0) return null
+
   const userLikedTitles = Object.values(userLikedTitlesMap)
-  return candidateIds.reduce((bestId, id) => {
-    const candidateScore = scoreByGenreAffinity(
-      titlesById[id].genre_ids,
-      userLikedTitles
-    )
-    const bestScore = scoreByGenreAffinity(
-      titlesById[bestId].genre_ids,
-      userLikedTitles
-    )
-    return candidateScore > bestScore ? id : bestId
-  })
+
+  let bestId = candidateIds[0]
+  let bestScore = scoreByGenreAffinity(titlesById[bestId].genre_ids, userLikedTitles)
+
+  for (let i = 1; i < candidateIds.length; i++) {
+    const id = candidateIds[i]
+    const score = scoreByGenreAffinity(titlesById[id].genre_ids, userLikedTitles)
+    if (score > bestScore) {
+      bestId = id
+      bestScore = score
+    }
+  }
+
+  return bestId
 }
