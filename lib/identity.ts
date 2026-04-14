@@ -31,7 +31,7 @@ export function loadIdentity(): { userId: string; nickname: string; roomCode: st
   const userId = sessionStorage.getItem(KEYS.userId)
   const nickname = sessionStorage.getItem(KEYS.nickname)
   const roomCode = sessionStorage.getItem(KEYS.roomCode)
-  if (!userId || !nickname || !roomCode) return null
+  if (userId === null || nickname === null || roomCode === null) return null
   return { userId, nickname, roomCode }
 }
 

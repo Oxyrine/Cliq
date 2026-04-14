@@ -42,4 +42,9 @@ describe('identity', () => {
     const ids = new Set(Array.from({ length: 50 }, generateUserId))
     expect(ids.size).toBe(50)
   })
+
+  it('loadIdentity returns identity when nickname is an empty string', () => {
+    saveIdentity('user_abc', '', 'ABCD12')
+    expect(loadIdentity()).toEqual({ userId: 'user_abc', nickname: '', roomCode: 'ABCD12' })
+  })
 })
