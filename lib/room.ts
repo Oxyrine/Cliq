@@ -100,8 +100,11 @@ export async function dropToCasual(code: string): Promise<void> {
 }
 
 export async function resetForNewFilters(code: string): Promise<void> {
-  await set(likesRef(code), {})
-  await update(metaRef(code), { status: 'swiping' as RoomStatus, currentPage: 1 })
+  await update(roomRef(code), {
+    likes: {},
+    'meta/status': 'swiping' as RoomStatus,
+    'meta/currentPage': 1,
+  })
 }
 
 // ── Swipe + match ─────────────────────────────────────────────────────────────
@@ -114,6 +117,8 @@ export async function recordLike(
 }
 
 export async function writeMatch(code: string, matchData: RoomMatch): Promise<void> {
-  await set(matchRef(code), matchData)
-  await update(metaRef(code), { status: 'matched' as RoomStatus })
+  await update(roomRef(code), {
+    match: matchData,
+    'meta/status': 'matched' as RoomStatus,
+  })
 }
