@@ -35,7 +35,7 @@ const STATUS_SUFFIX: Record<RoomStatus, string> = {
 export function RoomProvider({ code, children }: { code: string; children: ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
-  const identity = loadIdentity()
+  const [identity] = useState(() => loadIdentity())
   const userId = identity?.userId ?? ''
   const nickname = identity?.nickname ?? ''
 
@@ -43,6 +43,11 @@ export function RoomProvider({ code, children }: { code: string; children: React
   const [users, setUsers] = useState<RoomUser[]>([])
   const [match, setMatch] = useState<RoomMatch | null>(null)
   const currentHostIdRef = useRef<string>('')
+  const pathnameRef = useRef(pathname)
+
+  useEffect(() => {
+    pathnameRef.current = pathname
+  }, [pathname])
 
   // Route guard: one-time check on mount
   useEffect(() => {
@@ -64,11 +69,11 @@ export function RoomProvider({ code, children }: { code: string; children: React
       currentHostIdRef.current = m.hostId
 
       const correct = `/room/${code}${STATUS_SUFFIX[m.status]}`
-      if (pathname !== correct) router.push(correct)
+      if (pathnameRef.current !== correct) router.push(correct)
 
       if (Date.now() - m.createdAt > 2 * 60 * 60 * 1000) deleteRoom(code)
     })
-  }, [code, pathname, router])
+  }, [code, router])
 
   // Users listener + deterministic host transfer
   useEffect(() => {
