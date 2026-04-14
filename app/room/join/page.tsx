@@ -19,20 +19,28 @@ export default function JoinRoomPage() {
   async function handleCodeSubmit() {
     const code = roomCode.trim().toUpperCase()
     if (code.length !== 6) { setError('Room codes are 6 characters.'); return }
-    const exists = await roomExists(code)
-    if (!exists) { setError('Room not found. Check the code and try again.'); return }
-    setError('')
-    setRoomCode(code)
-    setStep('nickname')
+    try {
+      const exists = await roomExists(code)
+      if (!exists) { setError('Room not found. Check the code and try again.'); return }
+      setError('')
+      setRoomCode(code)
+      setStep('nickname')
+    } catch {
+      setError('Could not reach server. Please try again.')
+    }
   }
 
   async function handleJoin() {
     setLoading(true)
-    const userId = generateUserId()
-    const resolvedNickname = nickname.trim() || 'Anonymous Guest'
-    saveIdentity(userId, resolvedNickname, roomCode)
-    await joinRoom(roomCode, userId, resolvedNickname)
-    router.push(`/room/${roomCode}`)
+    try {
+      const userId = generateUserId()
+      const resolvedNickname = nickname.trim() || 'Anonymous Guest'
+      saveIdentity(userId, resolvedNickname, roomCode)
+      await joinRoom(roomCode, userId, resolvedNickname)
+      router.push(`/room/${roomCode}`)
+    } catch {
+      setLoading(false)
+    }
   }
 
   if (step === 'nickname') {

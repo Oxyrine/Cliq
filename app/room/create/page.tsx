@@ -21,6 +21,7 @@ export default function CreateRoomPage() {
   const [platforms, setPlatforms] = useState<Platform[]>([])
   const [mode, setMode] = useState<RoomMode>('strict')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
 
   function togglePlatform(platform: Platform) {
     setPlatforms((prev) =>
@@ -30,13 +31,18 @@ export default function CreateRoomPage() {
 
   async function handleIntentSelect(contentType: ContentType) {
     setLoading(true)
-    const userId = generateUserId()
-    const roomCode = generateRoomCode()
-    const resolvedNickname = nickname.trim() || 'Anonymous Host'
-
-    saveIdentity(userId, resolvedNickname, roomCode)
-    await createRoom(roomCode, userId, resolvedNickname, mode, platforms, contentType)
-    router.push(`/room/${roomCode}`)
+    try {
+      const userId = generateUserId()
+      const roomCode = generateRoomCode()
+      const resolvedNickname = nickname.trim() || 'Anonymous Host'
+      saveIdentity(userId, resolvedNickname, roomCode)
+      await createRoom(roomCode, userId, resolvedNickname, mode, platforms, contentType)
+      router.push(`/room/${roomCode}`)
+    } catch {
+      setLoading(false)
+      setError('Failed to create room. Please try again.')
+      setStep('intent')
+    }
   }
 
   return (
@@ -73,6 +79,7 @@ export default function CreateRoomPage() {
       {loading && (
         <p className="text-zinc-400">Creating room…</p>
       )}
+      {error && <p className="text-sm text-red-400">{error}</p>}
     </main>
   )
 }

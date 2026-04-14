@@ -1,16 +1,24 @@
 'use client'
 
+import { useState } from 'react'
 import { useRoom } from '@/context/RoomProvider'
 import { updateStatus } from '@/lib/room'
 
 export function Lobby() {
   const { roomCode, users, isHost } = useRoom()
+  const [starting, setStarting] = useState(false)
   const shareUrl = typeof window !== 'undefined'
     ? `${window.location.origin}/room/join?code=${roomCode}`
     : ''
 
   async function startSession() {
-    await updateStatus(roomCode, 'swiping')
+    if (starting) return
+    setStarting(true)
+    try {
+      await updateStatus(roomCode, 'swiping')
+    } catch {
+      setStarting(false)
+    }
   }
 
   function copyLink() {
@@ -53,7 +61,7 @@ export function Lobby() {
       {isHost ? (
         <button
           onClick={startSession}
-          disabled={users.length < 2}
+          disabled={users.length < 2 || starting}
           className="w-full max-w-sm rounded-xl bg-white px-6 py-4 text-lg font-semibold text-black transition hover:bg-zinc-200 disabled:opacity-40"
         >
           {users.length < 2 ? 'Waiting for others…' : 'Start Session'}
