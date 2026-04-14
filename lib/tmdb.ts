@@ -26,6 +26,8 @@ export async function discoverTitles(
     .filter(Boolean)
     .join('|')
 
+  if (!providerIds) return []
+
   const mediaTypes: Array<'movie' | 'tv'> =
     contentType === 'both' ? ['movie', 'tv']
     : contentType === 'movie' ? ['movie']
