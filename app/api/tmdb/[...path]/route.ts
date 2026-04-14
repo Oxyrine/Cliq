@@ -10,7 +10,7 @@ export async function GET(
   const { path } = await params
   const pathStr = path.join('/')
 
-  const searchParams = request.nextUrl.searchParams
+  const searchParams = new URLSearchParams(request.nextUrl.searchParams)
   searchParams.set('api_key', process.env.TMDB_API_KEY!)
 
   const url = `${TMDB_BASE}/${pathStr}?${searchParams.toString()}`
