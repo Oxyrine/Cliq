@@ -278,7 +278,7 @@ export function CardDeck() {
       {isHost && (
         <button
           onClick={() => setShowManage(true)}
-          className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
+          className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white/70 shadow-md backdrop-blur-md transition hover:bg-black/60 hover:text-white active:scale-95"
           aria-label="Manage room"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
