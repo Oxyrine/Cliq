@@ -102,6 +102,16 @@ export function RoomProvider({ code, children }: { code: string; children: React
     if (userId) registerDisconnect(code, userId)
   }, [code, userId])
 
+  // Self-eviction: redirect home if host removes this user.
+  // Does NOT watch own user node — that disappears on mobile refresh too.
+  // Only kicked/ is written by an intentional host action, making it unambiguous.
+  useEffect(() => {
+    if (!userId) return
+    return onValue(ref(db, `rooms/${code}/kicked/${userId}`), (snap) => {
+      if (snap.val() === true) router.push('/')
+    })
+  }, [code, userId, router])
+
   if (!meta || !identity) return null
 
   const value: RoomContextValue = {
@@ -113,6 +123,7 @@ export function RoomProvider({ code, children }: { code: string; children: React
     mode: meta.mode,
     contentType: meta.contentType,
     platforms: meta.platforms,
+    dealbreakers: meta.dealbreakers ?? [],
     status: meta.status,
     currentPage: meta.currentPage,
     match,

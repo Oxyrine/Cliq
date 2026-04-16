@@ -28,6 +28,7 @@ export function saveIdentity(userId: string, nickname: string, roomCode: string)
 }
 
 export function loadIdentity(): { userId: string; nickname: string; roomCode: string } | null {
+  if (typeof window === 'undefined') return null
   const userId = sessionStorage.getItem(KEYS.userId)
   const nickname = sessionStorage.getItem(KEYS.nickname)
   const roomCode = sessionStorage.getItem(KEYS.roomCode)

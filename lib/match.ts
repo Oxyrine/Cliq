@@ -25,26 +25,22 @@ export function scoreByGenreAffinity(
   }, 0)
 }
 
-export function pickBestCasualMatch(
-  candidateIds: number[],
+export function rankAllByVotes(
+  allLikes: Record<string, Record<string, true>>,
   titlesById: Record<number, TMDbTitle>,
-  userLikedTitlesMap: Record<string, TMDbTitle[]>
-): number | null {
-  if (candidateIds.length === 0) return null
+  userLikedTitlesMap: Record<string, TMDbTitle[]>,
+): number[] {
+  const userLikedArrays = Object.values(userLikedTitlesMap)
 
-  const userLikedTitles = Object.values(userLikedTitlesMap)
-
-  let bestId = candidateIds[0]
-  let bestScore = scoreByGenreAffinity(titlesById[bestId].genre_ids, userLikedTitles)
-
-  for (let i = 1; i < candidateIds.length; i++) {
-    const id = candidateIds[i]
-    const score = scoreByGenreAffinity(titlesById[id].genre_ids, userLikedTitles)
-    if (score > bestScore) {
-      bestId = id
-      bestScore = score
-    }
-  }
-
-  return bestId
+  return Object.keys(allLikes)
+    .map(Number)
+    .filter((id) => titlesById[id] !== undefined)
+    .sort((a, b) => {
+      const likeCountA = Object.keys(allLikes[String(a)]).length
+      const likeCountB = Object.keys(allLikes[String(b)]).length
+      if (likeCountB !== likeCountA) return likeCountB - likeCountA
+      const affinityA = scoreByGenreAffinity(titlesById[a].genre_ids, userLikedArrays)
+      const affinityB = scoreByGenreAffinity(titlesById[b].genre_ids, userLikedArrays)
+      return affinityB - affinityA
+    })
 }

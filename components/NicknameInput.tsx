@@ -1,26 +1,21 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { getRandomMoniker } from '@/lib/identity'
+import { GlassEffect } from '@/components/ui/liquid-glass'
 
 interface Props {
   value: string
   onChange: (value: string) => void
   onSubmit: () => void
   submitLabel: string
+  placeholder: string
 }
 
-export function NicknameInput({ value, onChange, onSubmit, submitLabel }: Props) {
-  const [placeholder, setPlaceholder] = useState('')
-
-  useEffect(() => {
-    setPlaceholder(getRandomMoniker())
-  }, [])
+export function NicknameInput({ value, onChange, onSubmit, submitLabel, placeholder }: Props) {
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4">
       <div>
-        <label className="mb-2 block text-sm text-zinc-400">
+        <label className="mb-2 block text-sm text-white/50">
           What should we call you?
         </label>
         <input
@@ -29,17 +24,16 @@ export function NicknameInput({ value, onChange, onSubmit, submitLabel }: Props)
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           maxLength={30}
-          className="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-white placeholder-zinc-600 focus:border-zinc-400 focus:outline-none"
+          className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/30 focus:border-white/40 focus:outline-none backdrop-blur-sm"
           onKeyDown={(e) => e.key === 'Enter' && onSubmit()}
           autoFocus
         />
       </div>
-      <button
-        onClick={onSubmit}
-        className="rounded-xl bg-white px-6 py-4 text-lg font-semibold text-black transition hover:bg-zinc-200 disabled:opacity-40"
-      >
-        {submitLabel}
-      </button>
+      <GlassEffect className="rounded-2xl" onClick={onSubmit}>
+        <div className="w-full px-6 py-4 text-center text-lg font-semibold text-white">
+          {submitLabel}
+        </div>
+      </GlassEffect>
     </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import QRCode from 'react-qr-code'
 import { useRoom } from '@/context/RoomProvider'
 import { updateStatus } from '@/lib/room'
 
@@ -31,6 +32,12 @@ export function Lobby() {
         <p className="text-sm text-zinc-400">Room Code</p>
         <p className="mt-1 text-5xl font-bold tracking-widest">{roomCode}</p>
       </div>
+
+      {shareUrl && (
+        <div className="rounded-2xl bg-white p-4">
+          <QRCode value={shareUrl} size={200} />
+        </div>
+      )}
 
       <button
         onClick={copyLink}

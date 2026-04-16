@@ -41,6 +41,14 @@ export interface RoomMeta {
   status: RoomStatus
   currentPage: number
   createdAt: number
+  dealbreakers?: number[]
+}
+
+export interface RunnerUp {
+  tmdbId: number
+  title: string
+  poster: string
+  rating: number
 }
 
 export interface RoomMatch {
@@ -50,6 +58,7 @@ export interface RoomMatch {
   overview: string
   rating: number
   watchOn: string[]
+  runnersUp?: RunnerUp[]
 }
 
 export interface TMDbTitle {
@@ -61,6 +70,16 @@ export interface TMDbTitle {
   vote_average: number
   overview: string
   media_type?: 'movie' | 'tv'
+  release_date?: string
+  first_air_date?: string
+}
+
+export interface TMDbTitleDetails {
+  runtime?: number
+  episode_run_time?: number[]
+  release_date?: string
+  first_air_date?: string
+  credits?: { cast: Array<{ id: number; name: string; order: number }> }
 }
 
 export interface RoomContextValue {
@@ -72,6 +91,7 @@ export interface RoomContextValue {
   mode: RoomMode
   contentType: ContentType
   platforms: Platform[]
+  dealbreakers: number[]
   status: RoomStatus
   currentPage: number
   match: RoomMatch | null

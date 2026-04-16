@@ -1,26 +1,31 @@
 import Link from 'next/link'
+import { GooeyText } from '@/components/ui/gooey-text-morphing'
+import { GlassEffect } from '@/components/ui/liquid-glass'
 
 export default function LandingPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-8 px-6">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold tracking-tight">StreamPick</h1>
-        <p className="mt-2 text-zinc-400">Stop arguing. Start watching.</p>
-      </div>
+    <main className="relative flex min-h-screen flex-col items-center justify-center px-6">
+      <p className="absolute top-6 text-sm font-bold uppercase tracking-[0.3em] text-white/40">cliq</p>
 
-      <div className="flex w-full max-w-sm flex-col gap-4">
-        <Link
-          href="/room/create"
-          className="rounded-xl bg-white px-6 py-4 text-center text-lg font-semibold text-black transition hover:bg-zinc-200"
-        >
-          Create Room
-        </Link>
-        <Link
-          href="/room/join"
-          className="rounded-xl border border-zinc-700 px-6 py-4 text-center text-lg font-semibold text-white transition hover:border-zinc-500"
-        >
-          Join Room
-        </Link>
+      <GooeyText
+        texts={["Stop arguing.", "Start watching.", "Swipe together.", "Match instantly."]}
+        morphTime={0.7}
+        cooldownTime={1.2}
+        className="h-56 w-full max-w-lg"
+        textClassName="font-extrabold text-white"
+      />
+
+      <div className="mt-4 flex w-full max-w-sm flex-col gap-3">
+        <GlassEffect className="rounded-2xl w-full">
+          <Link href="/room/create" className="block w-full px-6 py-4 text-center text-lg font-semibold text-white">
+            Create Room
+          </Link>
+        </GlassEffect>
+        <GlassEffect className="rounded-2xl w-full">
+          <Link href="/room/join" className="block w-full px-6 py-4 text-center text-lg font-semibold text-white/80">
+            Join Room
+          </Link>
+        </GlassEffect>
       </div>
     </main>
   )

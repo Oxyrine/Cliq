@@ -1,5 +1,5 @@
 // lib/tmdb.ts
-import type { ContentType, Platform, TMDbTitle } from '@/types'
+import type { ContentType, Platform, TMDbTitle, TMDbTitleDetails } from '@/types'
 import { PLATFORM_PROVIDER_IDS } from '@/types'
 
 export const POSTER_BASE = 'https://image.tmdb.org/t/p/w500'
@@ -8,10 +8,10 @@ export function getPosterUrl(path: string): string {
   return `${POSTER_BASE}${path}`
 }
 
-async function proxyFetch(path: string, params: Record<string, string> = {}): Promise<any> {
+async function proxyFetch(path: string, params: Record<string, string> = {}, signal?: AbortSignal): Promise<any> {
   const qs = new URLSearchParams(params).toString()
   const url = `/api/tmdb/${path}${qs ? `?${qs}` : ''}`
-  const res = await fetch(url)
+  const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`TMDb request failed: ${res.status}`)
   return res.json()
 }
@@ -20,6 +20,7 @@ export async function discoverTitles(
   contentType: ContentType,
   platforms: Platform[],
   page: number,
+  dealbreakers?: number[],
 ): Promise<TMDbTitle[]> {
   const providerIds = platforms
     .map((p) => PLATFORM_PROVIDER_IDS[p])
@@ -33,14 +34,19 @@ export async function discoverTitles(
     : contentType === 'movie' ? ['movie']
     : ['tv']
 
+  const baseParams: Record<string, string> = {
+    with_watch_providers: providerIds,
+    watch_region: 'US',
+    sort_by: 'popularity.desc',
+    page: String(page),
+  }
+  if (dealbreakers && dealbreakers.length > 0) {
+    baseParams.without_genres = dealbreakers.join(',')
+  }
+
   const results = await Promise.all(
     mediaTypes.map((type) =>
-      proxyFetch(`discover/${type}`, {
-        with_watch_providers: providerIds,
-        watch_region: 'US',
-        sort_by: 'popularity.desc',
-        page: String(page),
-      }).then((data) =>
+      proxyFetch(`discover/${type}`, baseParams).then((data) =>
         (data.results as TMDbTitle[]).map((t) => ({ ...t, media_type: type }))
       )
     )
@@ -73,4 +79,30 @@ export async function getWatchProviders(
 
 export function getTitleName(title: TMDbTitle): string {
   return title.title ?? title.name ?? 'Unknown'
+}
+
+export async function getTitleDetails(mediaType: 'movie' | 'tv', id: number): Promise<TMDbTitleDetails> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 6000)
+  try {
+    const data = await proxyFetch(`${mediaType}/${id}`, { append_to_response: 'credits' }, controller.signal)
+    clearTimeout(timer)
+    return data as TMDbTitleDetails
+  } catch (e) {
+    clearTimeout(timer)
+    throw e
+  }
+}
+
+export function formatRuntime(minutes?: number, episodeRuntimes?: number[]): string {
+  const mins = minutes ?? episodeRuntimes?.[0]
+  if (!mins) return '—'
+  const h = Math.floor(mins / 60)
+  const m = mins % 60
+  return h > 0 ? `${h}h ${m}m` : `${m}m`
+}
+
+export function getYear(details: TMDbTitleDetails): string {
+  const date = details.release_date ?? details.first_air_date
+  return date ? date.slice(0, 4) : '—'
 }

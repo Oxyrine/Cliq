@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation'
 import { NicknameInput } from '@/components/NicknameInput'
 import { PlatformPicker } from '@/components/PlatformPicker'
 import { IntentScreen } from '@/components/IntentScreen'
-import { generateUserId, saveIdentity } from '@/lib/identity'
+import { generateUserId, saveIdentity, getRandomMoniker } from '@/lib/identity'
 import { generateRoomCode } from '@/lib/roomCode'
 import { createRoom } from '@/lib/room'
 import type { Platform, RoomMode, ContentType } from '@/types'
@@ -18,8 +18,10 @@ export default function CreateRoomPage() {
   const router = useRouter()
   const [step, setStep] = useState<Step>('nickname')
   const [nickname, setNickname] = useState('')
+  const [placeholder] = useState(getRandomMoniker)
   const [platforms, setPlatforms] = useState<Platform[]>([])
   const [mode, setMode] = useState<RoomMode>('strict')
+  const [dealbreakers, setDealbreakers] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -29,14 +31,20 @@ export default function CreateRoomPage() {
     )
   }
 
+  function toggleDealbreaker(id: number) {
+    setDealbreakers((prev) =>
+      prev.includes(id) ? prev.filter((g) => g !== id) : [...prev, id]
+    )
+  }
+
   async function handleIntentSelect(contentType: ContentType) {
     setLoading(true)
     try {
       const userId = generateUserId()
       const roomCode = generateRoomCode()
-      const resolvedNickname = nickname.trim() || 'Anonymous Host'
+      const resolvedNickname = nickname.trim() || placeholder
       saveIdentity(userId, resolvedNickname, roomCode)
-      await createRoom(roomCode, userId, resolvedNickname, mode, platforms, contentType)
+      await createRoom(roomCode, userId, resolvedNickname, mode, platforms, contentType, dealbreakers)
       router.push(`/room/${roomCode}`)
     } catch {
       setLoading(false)
@@ -59,6 +67,7 @@ export default function CreateRoomPage() {
           onChange={setNickname}
           onSubmit={() => setStep('platforms')}
           submitLabel="Continue"
+          placeholder={placeholder}
         />
       )}
 
@@ -68,6 +77,8 @@ export default function CreateRoomPage() {
           onToggle={togglePlatform}
           mode={mode}
           onModeChange={setMode}
+          dealbreakers={dealbreakers}
+          onToggleDealbreaker={toggleDealbreaker}
           onConfirm={() => setStep('intent')}
         />
       )}

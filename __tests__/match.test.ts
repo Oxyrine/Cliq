@@ -3,7 +3,7 @@ import {
   checkStrictMatch,
   checkCasualMatch,
   scoreByGenreAffinity,
-  pickBestCasualMatch,
+  rankAllByVotes,
 } from '../lib/match'
 import type { TMDbTitle } from '../types'
 
@@ -68,34 +68,50 @@ describe('scoreByGenreAffinity', () => {
   })
 })
 
-describe('pickBestCasualMatch', () => {
-  it('returns the candidate with the highest genre affinity score', () => {
-    const titlesById: Record<number, TMDbTitle> = {
+describe('rankAllByVotes', () => {
+  it('ranks by like count descending', () => {
+    const allLikes = {
+      '1': { u1: true as const },
+      '2': { u1: true as const, u2: true as const, u3: true as const },
+      '3': { u1: true as const, u2: true as const },
+    }
+    const titlesById = {
       1: makeTitle(1, [28]),
-      2: makeTitle(2, [35, 10751]),
+      2: makeTitle(2, [35]),
+      3: makeTitle(3, [12]),
     }
-    const userLikedTitlesMap = {
-      u1: [makeTitle(10, [28])],
-      u2: [makeTitle(11, [28])],
-    }
-    expect(pickBestCasualMatch([1, 2], titlesById, userLikedTitlesMap)).toBe(1)
+    const result = rankAllByVotes(allLikes, titlesById, {})
+    expect(result[0]).toBe(2)
+    expect(result[1]).toBe(3)
+    expect(result[2]).toBe(1)
   })
 
-  it('returns the first candidate when scores are tied', () => {
-    const titlesById: Record<number, TMDbTitle> = {
+  it('uses genre affinity as tiebreaker', () => {
+    const allLikes = {
+      '1': { u1: true as const, u2: true as const },
+      '2': { u1: true as const, u2: true as const },
+    }
+    const titlesById = {
       1: makeTitle(1, [28]),
-      2: makeTitle(2, [28]),
+      2: makeTitle(2, [35]),
     }
     const userLikedTitlesMap = { u1: [makeTitle(10, [28])] }
-    expect(pickBestCasualMatch([1, 2], titlesById, userLikedTitlesMap)).toBe(1)
+    const result = rankAllByVotes(allLikes, titlesById, userLikedTitlesMap)
+    expect(result[0]).toBe(1)
   })
 
-  it('returns null for empty candidateIds array', () => {
-    expect(pickBestCasualMatch([], {}, {})).toBeNull()
-  })
-
-  it('returns the only candidate when array has one element', () => {
+  it('excludes titles not in titlesById', () => {
+    const allLikes = {
+      '1': { u1: true as const },
+      '99': { u1: true as const, u2: true as const },
+    }
     const titlesById = { 1: makeTitle(1, [28]) }
-    expect(pickBestCasualMatch([1], titlesById, {})).toBe(1)
+    const result = rankAllByVotes(allLikes, titlesById, {})
+    expect(result).toEqual([1])
+  })
+
+  it('returns empty array when no titles match', () => {
+    const result = rankAllByVotes({}, {}, {})
+    expect(result).toEqual([])
   })
 })

@@ -15,6 +15,8 @@ export const likesRef      = (code: string) => ref(db, `rooms/${code}/likes`)
 export const titleLikesRef = (code: string, tmdbId: number) => ref(db, `rooms/${code}/likes/${tmdbId}`)
 export const userLikeRef   = (code: string, tmdbId: number, uid: string) => ref(db, `rooms/${code}/likes/${tmdbId}/${uid}`)
 export const matchRef      = (code: string) => ref(db, `rooms/${code}/match`)
+export const vetoesRef     = (code: string) => ref(db, `rooms/${code}/vetoes`)
+export const titleVetoRef  = (code: string, tmdbId: number) => ref(db, `rooms/${code}/vetoes/${tmdbId}`)
 
 // ── Room lifecycle ────────────────────────────────────────────────────────────
 export async function createRoom(
@@ -24,6 +26,7 @@ export async function createRoom(
   mode: RoomMode,
   platforms: Platform[],
   contentType: ContentType,
+  dealbreakers: number[] = [],
 ): Promise<void> {
   const meta: RoomMeta = {
     hostId: userId,
@@ -33,6 +36,7 @@ export async function createRoom(
     status: 'lobby',
     currentPage: 1,
     createdAt: Date.now(),
+    ...(dealbreakers.length > 0 ? { dealbreakers } : {}),
   }
   const user: RoomUser = {
     userId,
@@ -114,6 +118,26 @@ export async function recordLike(
   userId: string,
 ): Promise<void> {
   await set(userLikeRef(code, tmdbId, userId), true)
+}
+
+export async function removeLike(
+  code: string,
+  tmdbId: number,
+  userId: string,
+): Promise<void> {
+  await remove(userLikeRef(code, tmdbId, userId))
+}
+
+export async function recordVeto(code: string, tmdbId: number): Promise<void> {
+  await set(titleVetoRef(code, tmdbId), true)
+}
+
+export const kickedRef = (code: string, userId: string) =>
+  ref(db, `rooms/${code}/kicked/${userId}`)
+
+export async function kickUser(code: string, userId: string): Promise<void> {
+  await set(kickedRef(code, userId), true)
+  await remove(userRef(code, userId))
 }
 
 export async function writeMatch(code: string, matchData: RoomMatch): Promise<void> {
