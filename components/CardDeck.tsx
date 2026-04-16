@@ -1,11 +1,12 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { onValue, ref } from 'firebase/database'
 import { SwipeCard } from './SwipeCard'
 import { WaitingState } from './WaitingState'
 import { discoverTitles, getWatchProviders, getTitleName, getPosterUrl } from '@/lib/tmdb'
-import { recordLike, removeLike, recordVeto, markDeckFinished, incrementPage, writeMatch } from '@/lib/room'
+import { recordLike, removeLike, recordVeto, markDeckFinished, incrementPage, writeMatch, kickUser } from '@/lib/room'
 import { useRoom } from '@/context/RoomProvider'
 import { checkStrictMatch, checkCasualMatch, rankAllByVotes } from '@/lib/match'
 import { db } from '@/lib/firebase'
@@ -25,6 +26,9 @@ export function CardDeck() {
 
   // Undo stack — local only, capped at UNDO_CAP
   const [undoStack, setUndoStack] = useState<Array<{ title: TMDbTitle; wasLike: boolean }>>([])
+
+  // Manage room sheet — host only
+  const [showManage, setShowManage] = useState(false)
 
   // Veto — one per session locally, tombstone in Firebase
   const [hasVetoed, setHasVetoed] = useState(false)
@@ -269,6 +273,80 @@ export function CardDeck() {
           </svg>
         </button>
       )}
+
+      {/* Manage room — top-right corner, host only */}
+      {isHost && (
+        <button
+          onClick={() => setShowManage(true)}
+          className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-95"
+          aria-label="Manage room"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+        </button>
+      )}
+
+      {/* Manage room bottom sheet */}
+      <AnimatePresence>
+        {showManage && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              className="absolute inset-0 z-20 bg-black/50"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowManage(false)}
+            />
+            {/* Sheet */}
+            <motion.div
+              className="absolute bottom-0 left-0 right-0 z-30 rounded-t-3xl border-t border-white/10 bg-zinc-900 p-6"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+            >
+              <div className="mb-1 h-1 w-10 rounded-full bg-white/20 mx-auto" />
+              <h2 className="mt-4 mb-4 text-base font-semibold text-white">Manage Room</h2>
+
+              {users.filter(u => !u.deckFinished).length === 0 ? (
+                <p className="text-sm text-zinc-400">Everyone is still swiping.</p>
+              ) : (
+                <>
+                  <p className="mb-3 text-sm text-zinc-400">Waiting for…</p>
+                  <ul className="flex flex-col gap-2">
+                    {users.filter(u => !u.deckFinished).map(u => (
+                      <li
+                        key={u.userId}
+                        className="flex items-center justify-between rounded-xl border border-zinc-800 px-4 py-3"
+                      >
+                        <span className="font-medium text-white">{u.nickname}</span>
+                        <button
+                          onClick={() => { kickUser(roomCode, u.userId); setShowManage(false) }}
+                          className="rounded-lg border border-zinc-700 px-3 py-1 text-xs text-zinc-400 transition hover:border-red-800 hover:text-red-400"
+                        >
+                          Drop
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+
+              <button
+                onClick={() => setShowManage(false)}
+                className="mt-6 w-full rounded-xl border border-zinc-700 py-3 text-sm text-zinc-400 transition hover:bg-zinc-800"
+              >
+                Close
+              </button>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
